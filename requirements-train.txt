@@ -1,0 +1,14 @@
+# 训练用依赖（Windows / Linux 通用）
+# 1) 先按显卡装 PyTorch：
+#    RTX 40/50 系（Blackwell 需 cu128）：pip install torch --index-url https://download.pytorch.org/whl/cu128
+#    RTX 30 系 / A100 等：            pip install torch --index-url https://download.pytorch.org/whl/cu121
+# 2) 再装其余：
+torch>=2.4
+transformers>=4.45
+peft>=0.13
+datasets>=3.0
+accelerate>=1.0
+# 4bit 量化训练（可选，7B 想省显存时用；需要 bitsandbytes 支持你的卡）
+bitsandbytes>=0.45
+# 从魔搭下载模型（可选）
+modelscope>=1.20

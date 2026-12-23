@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YGO DIY 卡工坊 · 语体与 Lua 工房</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23141a1e'/%3E%3Cpath d='M24 6 40 15v18L24 42 8 33V15L24 6Z' fill='none' stroke='%23d6b86c' stroke-width='2.5'/%3E%3Cpath d='M24 15 31 24l-7 9-7-9 7-9Z' fill='%23d6b86c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="shell">
+  <!-- ================= 顶栏：铭牌、引擎状态与全局工具 ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-sigil" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M24 3 42 13.5v21L24 45 6 34.5v-21L24 3Z" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M24 9.5 36.5 16.75v14.5L24 38.5 11.5 31.25v-14.5L24 9.5Z" stroke="currentColor" stroke-width="1" opacity=".55"/>
+          <path d="M24 15 32 24l-8 9-8-9 8-9Z" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="24" cy="24" r="2.4" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="brand-copy">
+        <div class="brand-title-row">
+          <h1>YGO DIY 卡工坊</h1>
+          <span class="ver" id="appVer" title="当前版本">v—</span>
+        </div>
+        <p class="sub">语体制式与效果铸码工房 <span class="sep">·</span> Text Standard &amp; Lua Forge</p>
+      </div>
+    </div>
+    <div class="status">
+      <span id="enginePill" class="pill pill-wait">检测后端…</span>
+      <div class="top-links">
+        <button type="button" class="btn-quiet" id="guideBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21.5v-16ZM20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5a2.5 2.5 0 0 1 2.5 2.5v-16Z"/></svg>
+          使用指南
+        </button>
+        <a class="btn-quiet" href="/docs" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8l4 4v12H4V4h4ZM8 12h8M8 16h5"/></svg>
+          接口文档
+        </a>
+      </div>
+      <div id="utilityLinks" class="utility-links"></div>
+    </div>
+  </header>
+
+  <!-- ================= 工序切换 ================= -->
+  <div class="workspace-bar">
+    <nav class="tabs" role="tablist" aria-label="选择工作工序">
+      <button type="button" class="tab active" role="tab" aria-selected="true" aria-controls="viewDesc" data-view="desc">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 11h10M4 16h13M17 11l3 3-3 3"/></svg>
+        <span class="tab-copy"><b>文本标准化</b><small>口语与整段改写为官方 OCG 语体</small></span>
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="viewLua" data-view="lua">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 7-5 5 5 5M15 7l5 5-5 5M13 4l-2 16"/></svg>
+        <span class="tab-copy"><b>Lua 脚本生成</b><small>编译 ygopro 脚本 · LoRA 时点判断</small></span>
+      </button>
+    </nav>
+    <div class="bar-note"><kbd>Ctrl</kbd><span>+</span><kbd>Enter</kbd><span>执行当前工序</span></div>
+  </div>
+
+  <main class="layout">
+    <!-- ================= 工序一：文本标准化 ================= -->
+    <section id="viewDesc" class="view" aria-label="文本标准化">
+      <section class="panel form-panel">
+        <div class="panel-head">
+          <h2>原始文本</h2>
+          <span class="panel-note">一句话或整段效果均可</span>
+        </div>
+        <textarea id="query" rows="6" aria-label="原始文本" placeholder="例如：这张卡特殊召唤成功时，破坏对方场上的1张卡&#10;也可以直接贴整段效果文本，只做语体标准化"></textarea>
+        <div class="field-chips" id="fieldChips" aria-label="识别到的字段"></div>
+
+        <div class="block-label">试作样例 <span>点击填入</span></div>
+        <div class="chips" id="examples"></div>
+
+        <div class="actions">
+          <button type="button" id="genBtn" class="primary">
+            标准化文本
+            <span class="btn-kbd"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span>
+          </button>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="diyBtn" class="ghost" title="登记自己的字段名 → IsSetCard 编号">字段库</button>
+          <button type="button" id="clearBtn" class="ghost">清空</button>
+        </div>
+
+        <div class="history">
+          <div class="block-label">最近生成</div>
+          <div id="history" class="chips"></div>
+        </div>
+      </section>
+
+      <section class="panel result-panel">
+        <div class="result-head">
+          <div class="panel-head">
+            <h2>标准文本</h2>
+            <span class="panel-note">中日对照 · 官方句式检索</span>
+          </div>
+          <div class="meta">
+            <button type="button" id="copyBoth" class="ghost mini hidden">复制双语</button>
+            <span id="metaText" class="meta-badges"></span>
+          </div>
+        </div>
+        <div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
+        <div id="empty" class="empty">
+          <svg class="empty-mark" viewBox="0 0 48 48" aria-hidden="true" fill="none">
+            <rect x="10" y="6" width="28" height="36" rx="2.5" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M15 13h18M15 18h18M15 23h13M15 31h18M15 36h11" stroke="currentColor" stroke-width="1.2" opacity=".6"/>
+          </svg>
+          <p class="empty-title">等待第一段刻印文本</p>
+          <p class="empty-desc">在左侧输入效果描述并点击「标准化文本」，将在此得到规范中文、日文对照与识别字段。</p>
+        </div>
+
+        <div id="descView" class="desc-view hidden">
+          <div class="desc-block">
+            <div class="desc-head"><span class="frame-tag">中文 · OCG</span><button type="button" class="ghost mini" data-copy="cn">复制</button></div>
+            <pre id="descCn" class="desc-text"></pre>
+          </div>
+          <div class="desc-block">
+            <div class="desc-head"><span class="frame-tag">日本語 · 参照</span><button type="button" class="ghost mini" data-copy="ja">复制</button></div>
+            <pre id="descJa" class="desc-text ja-text"></pre>
+          </div>
+          <div class="desc-foot">
+            <button type="button" id="toLuaBtn" class="accent-outline">
+              用这段文本生成 Lua
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <details id="sources" class="sources hidden">
+          <summary id="srcSummary">出处与改动</summary>
+          <div id="sourceList"></div>
+        </details>
+      </section>
+    </section>
+
+    <!-- ================= 工序二：Lua 脚本生成 ================= -->
+    <section id="viewLua" class="view hidden" aria-label="Lua 脚本生成">
+      <section class="panel form-panel">
+        <div class="panel-head">
+          <h2>效果文本</h2>
+          <span class="panel-note">编译为可直接加载的 ygopro 脚本</span>
+        </div>
+        <textarea id="luaText" rows="6" aria-label="效果文本" placeholder="把中文效果文本贴进来，例如：从卡组把1只电子界族怪兽加入手卡"></textarea>
+        <div id="unknownBox" class="unknown-box hidden"></div>
+
+        <div class="grid">
+          <label>卡密<input id="f-id" type="number" min="1" max="268435455" value="99900001"></label>
+          <label>种类<select id="f-kind"></select></label>
+        </div>
+        <p class="hint">卡密只影响文件名与注释，输出为 <code>c&lt;卡密&gt;.lua</code>。</p>
+
+        <label class="check" for="f-header">
+          <input id="f-header" type="checkbox">
+          <span><b>AI 判断时点（LoRA）</b><small>约 5–10 秒/条；比规则更擅长识别触发与发动时机</small></span>
+        </label>
+        <p class="hint">生成前会自动完成术语与编号标准化，无需单独预处理。</p>
+
+        <div class="actions">
+          <button type="button" id="luaBtn" class="primary">
+            生成 Lua 脚本
+            <span class="btn-kbd"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span>
+          </button>
+        </div>
+        <div class="btn-row three">
+          <button type="button" id="normBtn" class="ghost" title="生成 Lua 时已经自动标准化；这里只预览文本改动">预览标准化</button>
+          <button type="button" id="diyBtn2" class="ghost" title="登记自己的字段名 → IsSetCard 编号">字段库</button>
+          <button type="button" id="clearLua" class="ghost">清空</button>
+        </div>
+        <p class="hint" id="normHint" aria-live="polite"></p>
+      </section>
+
+      <section class="panel result-panel">
+        <div class="result-head">
+          <div class="panel-head">
+            <h2>Lua 脚本</h2>
+            <span class="panel-note">沙盒预检 · 时点可手动覆写</span>
+          </div>
+          <div class="meta">
+            <button type="button" id="downloadLua" class="ghost mini hidden">下载 .lua</button>
+            <button type="button" id="copyLua" class="ghost mini hidden">复制脚本</button>
+            <span id="luaMeta" class="meta-badges"></span>
+          </div>
+        </div>
+        <div id="luaNotice" class="notice hidden" role="status" aria-live="polite"></div>
+        <div id="luaEmpty" class="empty">
+          <svg class="empty-mark" viewBox="0 0 48 48" aria-hidden="true" fill="none">
+            <path d="m19 15-8 9 8 9M29 15l8 9-8 9M26 10l-4 28" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <p class="empty-title">尚未铸成脚本</p>
+          <p class="empty-desc">贴入效果文本后点击「生成 Lua 脚本」，编译结果、沙盒检查与逐效果时点修正会显示在这里。</p>
+        </div>
+        <div id="luaTiming" class="timing-panel hidden"></div>
+        <div class="code-frame">
+          <pre id="luaCode" class="code hidden" aria-label="生成的 Lua 代码"></pre>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- ================= 两页通用反馈 ================= -->
+  <section class="feedback-panel shared-feedback" aria-label="测试反馈">
+    <details class="fb-details">
+      <summary class="fb-summary">
+        <span class="fb-title">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H8l-4 4V4ZM8 9h8M8 13h5"/></svg>
+          测试反馈与样本回传
+        </span>
+        <span class="fb-sub">把「输入 + 生成结果 + 修正版 + 问题说明」整理成单个文件，两页通用 · 点击展开</span>
+      </summary>
+      <div class="fb-body">
+        <p class="hint" id="fbIntro">生成结果不对？把「输入 + 生成结果 + 你修好的结果 + 问题」一起打包成一个文件，发回给作者即可。</p>
+        <div class="grid fb-grid">
+          <label>署名（可选）<input id="fb-author" type="text" maxlength="60" placeholder="昵称 / QQ / 微信 / 邮箱，任选其一"></label>
+          <label>问题类型<select id="fb-issue">
+            <option value="runtime_error">运行报错</option>
+            <option value="wrong_effect">效果不对</option>
+            <option value="missing">空壳 / 漏效果</option>
+            <option value="ok">样本（没问题，只存档）</option>
+            <option value="other">其他</option>
+          </select></label>
+        </div>
+        <label class="fb-field"><span id="fbEditedLabel">你修改后的 Lua（可选）</span><textarea id="fb-edited" rows="4" placeholder="把修好的 Lua 贴进来，会与生成结果一起做成 diff"></textarea></label>
+        <label class="fb-field">问题说明<textarea id="fb-note" rows="3" placeholder="比如：发动时机不对 / 少了 SetTarget / 沙盒报错 xxx / 运行时 nil / 标准化把「或者」改错了"></textarea></label>
+        <div class="fb-actions">
+          <button type="button" id="fbBtn" class="primary">提交这条反馈</button>
+          <button type="button" id="fbAll" class="ghost">导出这一条反馈</button>
+        </div>
+        <p class="hint" id="fbHint" aria-live="polite"></p>
+      </div>
+    </details>
+  </section>
+</div>
+
+<!-- ================= 弹窗：使用指南 ================= -->
+<div id="guideModal" class="modal hidden">
+  <div class="modal-card guide-card" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal-head">
+      <h3 id="guideTitle">使用指南</h3>
+      <button type="button" id="guideClose" class="ghost mini">关闭 Esc</button>
+    </div>
+    <div id="guideBody" class="guide-body"></div>
+  </div>
+</div>
+
+<!-- ================= 弹窗：DIY 字段库 ================= -->
+<div id="diyModal" class="modal hidden">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="diyTitle">
+    <div class="modal-head">
+      <h3 id="diyTitle">DIY 字段库</h3>
+      <button type="button" id="diyClose" class="ghost mini">关闭 Esc</button>
+    </div>
+    <p class="hint">自己的系列名登记成编号后，文本里写「「幻星」」就会生成 <code>IsSetCard(0x1000)</code>；编号从 <code>0x1000</code> 起自动分配，官方已占用的编号会被拒绝。</p>
+    <div class="diy-form">
+      <input id="diyName" type="text" aria-label="字段名" placeholder="字段名，如 幻星" maxlength="24">
+      <input id="diyCode" type="text" aria-label="编号（可选）" placeholder="编号（可选，如 1a00）" maxlength="10">
+      <button type="button" id="diyAdd" class="primary mini">添加</button>
+    </div>
+    <p class="hint" id="diyHint" aria-live="polite"></p>
+    <div id="diyList" class="diy-list"></div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

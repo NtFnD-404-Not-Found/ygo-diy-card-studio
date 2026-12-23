@@ -1,0 +1,11 @@
+# 运行依赖（版本号取自当前开发与单测环境实测值，可按需放宽）
+fastapi>=0.162.5
+uvicorn>=0.54.0
+pydantic>=2.14.4
+llama-cpp-python>=0.3.2   # 本地 GGUF 模型推理；纯 CPU 或 CUDA 均可，无 GPU 时源码安装会自动用 CPU
+lupa>=2.8                 # Lua 沙盒运行时（编译/校验生成的 Lua 脚本必需）
+markdown-it-py>=4.3.0     # 后端文档/Markdown 渲染
+luaparser>=4.2.0          # Lua 静态语法检查
+numpy>=2.0                # 效果头分类器等向量运算
+
+# 训练 LoRA / 评测的额外依赖见 requirements-train.txt（torch / transformers / peft / datasets 等）

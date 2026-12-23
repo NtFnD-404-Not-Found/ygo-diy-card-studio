@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# 模型与训练权重（走 GitHub Releases / HuggingFace 分发，不进 git）
+models/
+*.gguf
+*.npz
+lora_*/
+lora_data/
+
+# 构建与打包产物
+build/
+build_*/
+dist/
+*.exe
+*.iss.bak
+
+# 本地数据库、卡库与第三方运行环境（版权/授权原因不入库，见 README「外部数据文件」）
+*.db
+*.db-*
+*.cdb
+*.sqlite
+*.sqlite3
+refs/
+ypk520/
+lua/
+edopro/
+_ocgsrc/
+
+# 运行输出、日志与评测缓存
+out/
+logs/
+userdata/
+archive/
+*.log
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 内部交接/工作现场文件（若本地仍有请保持忽略）
+WORK_STATE.md
+STATUS.md
+docs/HANDOFF*.md
+docs/KIMI_*.md
+docs/predecessor_*.md
