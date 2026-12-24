@@ -2945,7 +2945,10 @@ def _predicates(body: str) -> list[str]:
 
 def reuse_filter(step: Step, query: str) -> tuple[str, int] | None:
     """把最近邻真实脚本里同动作的 filter 谓词借过来，只借能被描述佐证的纯谓词。"""
-    hits = retrieve(query, 1)
+    try:
+        hits = retrieve(query, 1)
+    except Exception:
+        return None
     if not hits:
         return None
     cid = hits[0]["id"]

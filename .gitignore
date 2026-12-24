@@ -61,3 +61,6 @@ docs/predecessor_*.md
 # 随仓库附带的日文语料源（已确认可上传）
 !/refs/ja-JP-cards.cdb
 !/refs/ja-md.jsonl
+
+# Lua 参考脚本语料库（官方脚本结构化语料，供参考检索/借谓词用）
+!/lua_corpus.db
