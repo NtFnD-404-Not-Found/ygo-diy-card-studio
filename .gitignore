@@ -26,7 +26,7 @@ dist/
 *.cdb
 *.sqlite
 *.sqlite3
-refs/
+refs/*
 ypk520/*
 lua/
 edopro/
@@ -57,3 +57,7 @@ docs/predecessor_*.md
 !/ygo_cards_standard.db
 !/ypk520/520.cdb
 !/ypk520/520-strings.conf
+
+# 随仓库附带的日文语料源（已确认可上传）
+!/refs/ja-JP-cards.cdb
+!/refs/ja-md.jsonl
