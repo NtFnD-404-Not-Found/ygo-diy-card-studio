@@ -5,6 +5,7 @@ DIY 卡正文末尾常见「DoItYourself By 蚀日」「ScriptBy 增熵星」这
 """
 
 import unittest
+from _data_guard import HAS_REF_DATA, HAS_POOL_DATA, HAS_LUA_CORPUS
 
 import header_knn
 

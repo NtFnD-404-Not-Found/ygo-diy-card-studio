@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """按段检索官方日文（ja_translate）。"""
 import unittest
+from _data_guard import HAS_REF_DATA, HAS_POOL_DATA, HAS_LUA_CORPUS
 from types import SimpleNamespace
 
 from ygoengine import ja_translate

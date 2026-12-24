@@ -2,6 +2,7 @@
 """字段（系列）名 → SetCode 编号：标准化端与 Lua 生成端共用同一张表。"""
 import sys
 import unittest
+from _data_guard import HAS_REF_DATA, HAS_POOL_DATA, HAS_LUA_CORPUS
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))

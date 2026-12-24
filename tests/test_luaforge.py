@@ -3,7 +3,7 @@
 import re
 import sys
 import unittest
-from _data_guard import HAS_REF_DATA, HAS_POOL_DATA
+from _data_guard import HAS_REF_DATA, HAS_POOL_DATA, HAS_LUA_CORPUS
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -401,7 +401,6 @@ class TestLuaForge(unittest.TestCase):
         self.assertIn("Duel.MoveSequence", lua)
         self.assertIn("SelectDisableField", lua)
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_field_resist_named_filter(self):
         # 「自己场上的「青眼白龙」怪兽不会成为对方的效果的对象」→ filter 细化到 IsCode
         q = "①：只要这张卡在魔法与陷阱区域存在，自己场上的「青眼白龙」怪兽不会成为对方的效果的对象。"
@@ -552,7 +551,7 @@ class TestLuaForge(unittest.TestCase):
         lua3 = self.gen("破坏对方场上1只攻击力2000以上的怪兽")
         self.assertNotIn("c:IsAttack(2000)", lua3)
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
+    @unittest.skipUnless(HAS_LUA_CORPUS, "需自备 lua_corpus.db 参考脚本语料库（未随仓库分发）")
     def test_retrieve(self):
         rows = luaforge.retrieve("丢弃1张手卡，从卡组把1只龙族怪兽加入手卡", 3)
         self.assertEqual(len(rows), 3)
@@ -727,7 +726,6 @@ class TestSecondBatchRepairs(unittest.TestCase):
         self.assertIn("e:GetHandler():IsPreviousLocation(LOCATION_HAND)", lua)
         self.assertEqual(lua_sandbox.check(lua), [])
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_exclusion_and_both_grave_target_with_added_card_lock(self):
         text = ("①：自己主要阶段，支付500基本分才能发动。从自己的手卡·墓地把「吸血鬼苏醒者」以外的1只「吸血鬼」怪兽特殊召唤。"
                 "②：从对方的卡组·手卡有怪兽被送去墓地的场合才能发动。以自己·对方墓地1只怪兽为对象，那只怪兽加入自己手卡。"
@@ -743,7 +741,6 @@ class TestSecondBatchRepairs(unittest.TestCase):
         self.assertIn("EFFECT_CANNOT_ACTIVATE", lua)
         self.assertEqual(lua_sandbox.check(lua), [])
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_hand_grave_costs_and_leave_redirect_stay_in_second_effect(self):
         text = ("①：把这张卡从手卡送去墓地才能发动。从卡组把「魔心英雄 圆盘魔」以外1只有「凄嚎融合」的卡名记述的怪兽送去墓地。"
                 "②：自己场上有「魔心英雄 圆盘魔」以外的「魔心英雄」怪兽存在的场合，把1张手卡送去墓地才能发动。"
@@ -759,7 +756,6 @@ class TestSecondBatchRepairs(unittest.TestCase):
         self.assertNotIn("EVENT_LEAVE_FIELD", lua)
         self.assertEqual(lua_sandbox.check(lua), [])
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_listed_deck_cost_and_fusion_material_trigger(self):
         text = ("①：从卡组把「魔心英雄 扣杀魔」以外的1张有「凄嚎融合」的卡名记述的卡送去墓地才能发动。给与对方500伤害。"
                 "②：这张卡成为融合召唤的素材，被送去墓地的场合或者被除外的场合才能发动。"
@@ -776,7 +772,6 @@ class TestSecondBatchRepairs(unittest.TestCase):
 
 
 class TestMultiOptionOperations(unittest.TestCase):
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_detail_and_copied_activation_effect(self):
         text = ("这个卡名的效果1回合只能使用1次。"
                 "①：这张卡召唤·特殊召唤的场合或者这张卡被解放的场合才能发动（伤害步骤也能发动）。"
@@ -836,7 +831,6 @@ class TestModelFilter(unittest.TestCase):
         self.assertIn("模型改写", lua)
         self.assertIn("return c:IsAbleToHand()", lua)
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_filter_card_name(self):
         text = "把「青眼白龙」加入手卡"
         lua = luaforge.render(luaforge.parse_effects(text), "X", text, "effect")
@@ -918,7 +912,6 @@ class TestFlavorText(unittest.TestCase):
 
 
 class TestMechanismHint(unittest.TestCase):
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_rule_also_supported_change_code(self):
         # 「规则上也当作「X」使用」是有效卡名变更：不能被总述句过滤剥掉
         q = ("这个卡名在规则上也当作「青眼白龙」使用。\n"
@@ -1129,7 +1122,6 @@ class TestSpellStaticRules(unittest.TestCase):
         ast.parse(lua)
         return effs, lua
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_continuous_trap_indestructible_and_unique(self):
         text = ("①：「宫廷的规矩」在自己场上只能有1张表侧表示存在。"
                 "②：只要这张卡在魔法与陷阱区域存在，「宫廷的规矩」以外的双方场上的表侧表示的永续陷阱卡不会被战斗·效果破坏。")
@@ -1141,7 +1133,6 @@ class TestSpellStaticRules(unittest.TestCase):
         self.assertIn("LOCATION_ONFIELD,LOCATION_ONFIELD", lua)
         self.assertEqual(lua_sandbox.check(lua), [])
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_continuous_monster_effect_immunity(self):
         text = "①：只要自己场上有「超级防卫机器人」怪兽或「废品眼太鼓龙」存在，那些怪兽以外的自己场上的卡不受对方怪兽的效果影响。"
         _, lua = self._render(text, "trap")
@@ -1151,7 +1142,6 @@ class TestSpellStaticRules(unittest.TestCase):
         self.assertIn("te:IsActiveType(TYPE_MONSTER)", lua)
         self.assertEqual(lua_sandbox.check(lua), [])
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_main1_spell_trap_activation_lock(self):
         text = "①：自己场上有「灾兽」怪兽存在的场合才能发动。这个回合的主要阶段1之内，对方不能把魔法·陷阱卡发动。"
         _, lua = self._render(text)
@@ -1170,7 +1160,6 @@ class TestSpellStaticRules(unittest.TestCase):
         self.assertIn("aux.TargetBoolFunction(Card.IsLocation,LOCATION_DECK)", lua)
         self.assertEqual(lua_sandbox.check(lua), [])
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_opponent_faceup_monsters_cannot_trigger(self):
         text = "①：场上存在「一心净土」的场合才能发动。对方场上的全部表侧表示怪兽直到回合结束时不能把效果发动。"
         _, lua = self._render(text)
@@ -1193,7 +1182,6 @@ class TestCommonSpellRuleGeneralization(unittest.TestCase):
         ast.parse(lua)
         return effs, lua
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_unique_rule_is_independent_from_other_effects(self):
         text = "①：「方界回」在自己场上只能有1张表侧表示存在。②：从卡组把1张卡加入手卡。"
         _, lua = self._render(text, "方界回")
@@ -1212,7 +1200,6 @@ class TestCommonSpellRuleGeneralization(unittest.TestCase):
         self.assertIn("Duel.SendtoHand", lua)
         self.assertEqual(lua_sandbox.check(lua), [])
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_other_named_card_and_main2_activation_condition(self):
         text = "①：自己场上存在「青眼白龙」的场合才能发动。这个回合的主要阶段2之内，自己不能把魔法·陷阱卡发动。"
         _, lua = self._render(text)
@@ -1295,7 +1282,6 @@ class TestSelfSummonTriggerSemantics(unittest.TestCase):
 class TestCompoundTriggerAndRestrictions(unittest.TestCase):
     """复合时点与长否定句的公共解析／生成规则。"""
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_summon_release_trigger_keeps_search_together(self):
         text = ("①：这张卡召唤·特殊召唤的场合或者这张卡被解放的场合才能发动。"
                 "从卡组把有「魔王衍生物」的衍生物名记述的1只通常怪兽加入手卡。"
@@ -1537,7 +1523,6 @@ class TestCommonRegressionBoundaries(unittest.TestCase):
         self.assertIn("Duel.LinkSummon(tp,tc,nil,e:GetHandler())", lua)
         self.assertEqual(lua_sandbox.check(lua), [])
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_multi_disabled_deck_summon_and_synchro_are_real_operations(self):
         text = ("①：这张卡召唤·特殊召唤的场合或者这张卡被解放的场合才能发动（伤害步骤也能发动）。"
                 "从以下效果选1个适用。"
@@ -1590,7 +1575,6 @@ class TestCommonRegressionBoundaries(unittest.TestCase):
         self.assertNotIn("e3:SetCategory(CATEGORY_TOHAND", lua)
         self.assertEqual(lua_sandbox.check(lua), [])
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_series_or_race_filter_and_hand_field_source(self):
         text = ("①：双方的主要阶段以及战斗阶段才能发动。"
                 "选这张卡以外自己手卡·场上1张「异械教国」卡或1只机械族怪兽送去墓地，"
@@ -1601,7 +1585,6 @@ class TestCommonRegressionBoundaries(unittest.TestCase):
         self.assertNotIn("c:IsRace(RACE_MACHINE) and c~=e:GetHandler() and c:IsSetCard(0x303)", lua)
         self.assertEqual(lua_sandbox.check(lua), [])
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_quickplay_hand_permission_does_not_consume_next_trigger(self):
         text = ("①：只要这张卡在怪兽区域存在，对方回合自己可以把「沧吟星海」速攻魔法卡从手卡发动。"
                 "②：这张卡召唤·特殊召唤成功的场合才能发动。从自己卡组·墓地把1张「沧吟星海」卡加入手卡。")
@@ -1677,7 +1660,6 @@ class TestCommonRegressionBoundaries(unittest.TestCase):
         self.assertIn("SetCode(EVENT_TO_GRAVE)", lua)
         self.assertIn("e:GetHandler():IsReason(REASON_EFFECT)", lua)
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_damage_calculation_start_is_field_trigger_with_series_condition(self):
         text = ("②：自己场上的「异械教国」怪兽进行战斗的伤害计算开始时才能发动。"
                 "手卡·墓地的这张卡在自己场上特殊召唤。")
@@ -1913,7 +1895,6 @@ class TestCommonRegressionBoundaries(unittest.TestCase):
         self.assertIn("eg:IsExists(function(c,tp)", lua)
         self.assertIn("SetRange(LOCATION_GRAVE)", lua)
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_own_summon_spell_trigger_is_split_from_activation_effect(self):
         text = ("①：自己可以从卡组把1只「创衍秘器」怪兽加入手卡。"
                 "②：自己把「创衍秘器」怪兽召唤·特殊召唤成功的场合才能发动。那些怪兽的攻击力上升500。"
@@ -1936,7 +1917,6 @@ class TestCommonRegressionBoundaries(unittest.TestCase):
         self.assertEqual(lua_sandbox.check(lua), [])
         self.assertIn("SetCountLimit(1,id+EFFECT_COUNT_CODE_OATH)", lua)
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_optional_activation_processing_does_not_gate_activation(self):
         text = ("①：作为这张卡的发动时的效果处理，自己可以从卡组把1只「创衍秘器」怪兽加入手卡。"
                 "②：自己把「创衍秘器」怪兽召唤·特殊召唤成功的场合才能发动。那些怪兽的攻击力上升500。")
@@ -2011,7 +1991,6 @@ class TestCommonRegressionBoundaries(unittest.TestCase):
         self.assertIn("aux.ExceptThisCard(e),TYPE_EQUIP", lua)
         self.assertIn("Duel.Destroy(g,REASON_EFFECT)", lua)
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_self_grave_to_deck_cost_and_grave_removed_search(self):
         text = ("①：选这个回合被破坏的双方墓地的1只怪兽在自己场上特殊召唤。"
                 "那之后，可以从自己的手卡·场上把「永辉真理」融合怪兽卡决定的融合素材怪兽破坏，"
@@ -2040,7 +2019,6 @@ class TestCommonRegressionBoundaries(unittest.TestCase):
         self.assertIn("Duel.SendtoGrave(g,REASON_RULE)", lua)
         self.assertIn("Duel.ShuffleDeck(tp)", lua)
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_phase_target_and_quoted_time_name_search(self):
         text = ("这个卡名的①②的效果1回合各能使用1次。"
                 "①：从手卡以及卡组各把一张「君王之剑」卡送去墓地才能发动。"
@@ -2057,7 +2035,6 @@ class TestCommonRegressionBoundaries(unittest.TestCase):
         self.assertIn("SetRange(LOCATION_GRAVE)", lua)
         self.assertIn("Duel.GetCurrentPhase()==PHASE_END", lua)
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_continuous_spell_effect_damage_trigger(self):
         text = ("①：每次「噩梦之拷问室」以外的卡的效果让对方受到伤害发动。"
                 "给与对方300伤害。")
@@ -2093,7 +2070,6 @@ class TestCommonRegressionBoundaries(unittest.TestCase):
         # 官方脚本里「恶魔」都用 0x45，不能以后出现的 0x1045 覆盖基础码。
         self.assertEqual(luaforge._series_code("恶魔"), "0x45")
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_to_hand_trigger_and_self_code_exclusion(self):
         # 30553109：①用抽卡以外方法加入手卡触发，从卡组把本家卡送墓时
         # 官方脚本排除自身卡码；②墓地触发加入手卡。
@@ -2126,7 +2102,6 @@ class TestCommonRegressionBoundaries(unittest.TestCase):
         self.assertIn("Duel.SendtoDeck(sg,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)", lua)
         self.assertIn("aux.dncheck", lua)
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_or_filter_and_empty_field_or_series_spsummon(self):
         # 71710071：①「自己场上没有怪兽或者有『记忆』怪兽」的特殊召唤条件；
         # ②③「『追忆/记忆』怪兽或者植物族怪兽」是 OR，不是同时满足。
@@ -2143,7 +2118,6 @@ class TestCommonRegressionBoundaries(unittest.TestCase):
         self.assertIn("Duel.GetFieldGroupCount(tp,LOCATION_MZONE,0)==0 or Duel.IsExistingMatchingCard", lua)
         self.assertIn("IsAbleToRemoveAsCost() end,tp,LOCATION_GRAVE,0,1,1,e:GetHandler())", lua)
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_gy_monster_reverse(self):
         # 13501543：自己墓地15只以上怪兽的场合，双方墓地全部回卡组，抽1确认，特定卡时对方场上全部送墓。
         text = ("这个卡名的卡在1回合只能发动1张。"
@@ -2419,7 +2393,6 @@ class TestCommonRegressionBoundaries(unittest.TestCase):
         self.assertIn("EFFECT_COUNT_CODE_DUEL", lua)
         self.assertIn("IsCode(86868617)", lua)
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_wanderer_code_list_search_and_spsummon_reset_control(self):
         text = ("这个卡名的卡1回合只能发动1张，②效果1回合只能使用1次\n"
                 "①：作为这张卡发动时的效果处理，可以从卡组把1张有「宿命重缚的不死剑士」卡名记述的怪兽特殊召唤。\n"

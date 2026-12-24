@@ -1,6 +1,7 @@
 """并列条件识别（3.3.3）：或=or、并且/且=and、单边条件不能丢。"""
 
 import unittest
+from _data_guard import HAS_REF_DATA, HAS_POOL_DATA, HAS_LUA_CORPUS
 
 import luaforge
 import lua_sandbox

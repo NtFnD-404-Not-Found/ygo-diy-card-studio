@@ -141,7 +141,8 @@ def load_bilingual(cdb_cn: Path | str | None = None, cdb_ja: Path | str | None =
                   or (md_ja if md_ja.exists() else root / "refs" / "ja-JP-cards.cdb"))
     meta_db = Path(meta_db or os.getenv("YGO_META_DB", root / "ygo_cards_standard.db"))
     cn = dict(sqlite3.connect(f"file:{cdb_cn}?mode=ro", uri=True).execute("select id, desc from texts"))
-    ja = _load_ja(cdb_ja)
+    # 未随仓库附带日文源时优雅降级为空对照（可通过 YGO_CDB_JA 自备）
+    ja = _load_ja(cdb_ja) if Path(cdb_ja).exists() else {}
     meta = {}
     con = sqlite3.connect(f"file:{meta_db}?mode=ro", uri=True)
     for cid, name, ttype, w, pack in con.execute(

@@ -2,6 +2,7 @@
 """旧版 ocgcore 公共 Lua 兼容层的回归测试。"""
 import ctypes as C
 import unittest
+from _data_guard import HAS_REF_DATA, HAS_POOL_DATA, HAS_LUA_CORPUS
 from unittest import mock
 
 import ocgduel

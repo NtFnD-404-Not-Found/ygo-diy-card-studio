@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 import json
 import unittest
-from _data_guard import HAS_REF_DATA, HAS_POOL_DATA
+from _data_guard import HAS_REF_DATA, HAS_POOL_DATA, HAS_LUA_CORPUS
 from unittest.mock import Mock
 
 import behave_batch
 
 
 class BehaveBatchReferenceTests(unittest.TestCase):
-    @unittest.skipUnless(HAS_POOL_DATA, "缺少本地 520 卡库或 lua/repo 官方脚本目录（见 README 外部数据文件）")
+    @unittest.skipUnless(HAS_POOL_DATA, "需自备 lua/repo 官方脚本目录")
     def test_known_bad_references_are_removed_before_sampling(self):
         pool = behave_batch.candidates(
             300, max_len=200, lv_min=1, lv_max=6,

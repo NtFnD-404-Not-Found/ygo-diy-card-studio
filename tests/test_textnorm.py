@@ -1,5 +1,6 @@
 """textnorm 的回归用例：离线、纯规则。"""
 import unittest
+from _data_guard import HAS_REF_DATA, HAS_POOL_DATA, HAS_LUA_CORPUS
 import textnorm as tn
 
 

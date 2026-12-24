@@ -2,6 +2,7 @@
 """LoRA 效果头预测器的纯逻辑测试（不加载模型）：python -m unittest tests.test_lora_header -v"""
 import sys
 import unittest
+from _data_guard import HAS_REF_DATA, HAS_POOL_DATA, HAS_LUA_CORPUS
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))

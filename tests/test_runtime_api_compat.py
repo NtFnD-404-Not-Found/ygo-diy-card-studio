@@ -2,6 +2,7 @@
 """生成 Lua 与当前 EDOPro Lua API 的参数兼容性回归。"""
 import sys
 import unittest
+from _data_guard import HAS_REF_DATA, HAS_POOL_DATA, HAS_LUA_CORPUS
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))

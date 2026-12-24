@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import unittest
-from _data_guard import HAS_REF_DATA, HAS_POOL_DATA
+from _data_guard import HAS_REF_DATA, HAS_POOL_DATA, HAS_LUA_CORPUS
 
 import luaforge
 import lua_sandbox
@@ -10,7 +10,6 @@ class TokenSummonTest(unittest.TestCase):
     def render(self, text, kind="spell"):
         return luaforge.render(luaforge.parse_effects(text), "测试卡", text, kind)
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_create_token_with_card_text_stats(self):
         text = "①：在自己场上把1只「魔王衍生物」（恶魔族·地·1星·攻/守100）特殊召唤。"
         lua = self.render(text)
@@ -20,14 +19,12 @@ class TokenSummonTest(unittest.TestCase):
         self.assertNotIn("Duel.SelectMatchingCard", lua)
         self.assertEqual(lua_sandbox.check(lua), [])
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_create_token_with_explicit_attack_position(self):
         text = "①：在自己场上把1只「魔王衍生物」（恶魔族·地·1星·攻/守100）攻击表示特殊召唤。"
         lua = self.render(text)
         self.assertIn("TYPES_TOKEN_MONSTER,100,100,1,RACE_FIEND,ATTRIBUTE_EARTH,POS_FACEUP_ATTACK", lua)
         self.assertEqual(lua_sandbox.check(lua), [])
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_create_multiple_tokens_after_targeted_action(self):
         text = ("以对方场上1只表侧表示怪兽为对象才能发动。那只怪兽破坏。那之后，"
                 "在自己场上把2只「深海舰队飞机衍生物」（机械族·水·2星·攻/守800）守备表示特殊召唤。")
@@ -38,7 +35,6 @@ class TokenSummonTest(unittest.TestCase):
         self.assertIn("Duel.GetFirstTarget()", lua)
         self.assertEqual(lua_sandbox.check(lua), [])
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_token_group_attack_boost_is_not_activation_requirement(self):
         text = ("这个回合，自己场上的通常怪兽不会被效果破坏。那之后，以下效果全部适用。"
                 "●自己场上没有「君王之剑衍生物」存在的场合。在自己场上把1只「君王之剑衍生物」"
@@ -60,7 +56,6 @@ class TokenSummonTest(unittest.TestCase):
         self.assertIn("Duel.Recover(tp,1200,REASON_EFFECT)", lua)
         self.assertEqual(lua_sandbox.check(lua), [])
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_token_followup_select_attack_all_and_pierce(self):
         text = ("以下效果全部适用。"
                 "●自己场上没有「君王之剑衍生物」存在的场合。在自己场上把1只「君王之剑衍生物」"
@@ -85,7 +80,6 @@ class TokenSummonTest(unittest.TestCase):
         self.assertIn("GetFlagEffect(id)", lua2)
         self.assertEqual(lua_sandbox.check(lua2), [])
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_equip_self_token_and_lost_equip_trigger(self):
         text = ("①：在自己场上把1只「魔王衍生物」（恶魔族·地·1星·攻/守100）特殊召唤，把这张卡装备。"
                 "②：装备怪兽被解放让这张卡被送去墓地的场合才能发动。自己抽1张。")
@@ -108,7 +102,6 @@ class TokenSummonTest(unittest.TestCase):
         self.assertEqual(lua.count("SetType(EFFECT_TYPE_ACTIVATE)"), 1)
         self.assertEqual(lua_sandbox.check(lua), [])
 
-    @unittest.skipUnless(HAS_REF_DATA, "缺少本地参考语料数据库或 520-strings.conf（见 README 外部数据文件）")
     def test_multi_choice_spell_selects_option_in_target_with_token_db_fields(self):
         text = ("①：可以从以下效果选择1个发动。"
                 "●在自己场上把1只「魔王衍生物」（恶魔族·地·1星·攻/守100）特殊召唤。"

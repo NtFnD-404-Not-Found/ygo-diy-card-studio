@@ -1,5 +1,6 @@
 """并列条件的过滤生成：多种族/多属性必须写成 OR，不能只留第一个。"""
 import unittest
+from _data_guard import HAS_REF_DATA, HAS_POOL_DATA, HAS_LUA_CORPUS
 
 import luaforge
 

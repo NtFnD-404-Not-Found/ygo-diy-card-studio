@@ -27,7 +27,7 @@ dist/
 *.sqlite
 *.sqlite3
 refs/
-ypk520/
+ypk520/*
 lua/
 edopro/
 _ocgsrc/
@@ -51,3 +51,9 @@ STATUS.md
 docs/HANDOFF*.md
 docs/KIMI_*.md
 docs/predecessor_*.md
+
+# 随仓库附带的数据包（已获许可/确认可随附）
+!/cards.cdb
+!/ygo_cards_standard.db
+!/ypk520/520.cdb
+!/ypk520/520-strings.conf
